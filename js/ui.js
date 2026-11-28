@@ -187,28 +187,45 @@ export function afficherprojects(projects)
         }
         else{pourcentage = Math.round((counter / project.tasks.length) * 100);}
         content += `
-        <article class="space-y-2 rounded border border-slate-300 bg-white p-4">
-            <h2 class="text-lg font-bold">${project.name}</h2>
+    <article class="space-y-2 rounded border border-slate-300 bg-white p-4">
 
-            <p class="description">${project.description}</p>
+        <h2 class="text-lg font-bold">${project.name}</h2>
 
-            <p class="text-sm">${project.technologies}</p>
+        <p class="description">${project.description}</p>
 
-            <p class="text-sm">Difficulty: ${project.difficulty}</p>
+        <p class="text-sm">${project.technologies}</p>
 
-            <p class="counts text-sm">
-                Total tasks: ${project.tasks.length}
-            </p>
-            <p class="text-sm">Progress: ${pourcentage}%</p>
-            <a href="./project.html?id=${project.id}"
-               class="text-indigo-600">
-                Open Project
-            </a>
-            <button type="button" class="delete-project" data-id="${project.id}">
-                Supprimer
-            </button>
-        </article>
-        `;
+        <p class="text-sm">Difficulty: ${project.difficulty}</p>
+
+        <p class="text-sm">Total tasks: ${project.tasks.length}</p>
+
+        <p class="text-sm">Completed tasks: ${counter}</p>
+
+        <p class="text-sm">
+            Remaining tasks: ${project.tasks.length - counter}
+        </p>
+
+        <p class="text-sm">Progress: ${pourcentage}%</p>
+
+        <progress
+            value="${pourcentage}"
+            max="100"
+            class="w-full accent-indigo-600">
+        </progress>
+
+        <a href="./project.html?id=${project.id}"
+           class="text-indigo-600">
+            Open Project
+        </a>
+
+        <button type="button"
+                class="delete-project text-red-700"
+                data-id="${project.id}">
+            Supprimer
+        </button>
+
+    </article>
+`;
     }
     cardcontainer.innerHTML = content;
     const deletebutton = document.querySelectorAll(".delete-project");
