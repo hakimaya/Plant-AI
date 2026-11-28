@@ -232,12 +232,11 @@ export function afficherprojects(projects)
     deletebutton.forEach((button) => {
         button.addEventListener("click", function()
         {
-            if(confirm("are you sure to delete this project?"));
+            if(confirm("are you sure to delete this project?"))
             {
                 deleteproject(button.dataset.id);
                 window.location.reload();
             }
-            
         });
     });
     
