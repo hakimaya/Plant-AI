@@ -94,74 +94,118 @@ export function affichercounter(tasks)
 
 
 //affichage des tasks
+
 export function affichertask(tasks)
 {
-    if(totaltask)
+    const todotask = document.getElementById("todo-tasks");
+    const progresstask = document.getElementById("progress-tasks");
+    const donetask = document.getElementById("done-tasks");
+
+    if(!todotask || !progresstask || !donetask)
     {
-        const todotask = document.getElementById("todo-tasks");
-        const progresstask = document.getElementById("progress-tasks");
-        const donetask = document.getElementById("done-tasks");
-
-        let contenutodo = "";
-        let contenuprogress = "";
-        let contenudone = "";
-
-        for(let task of tasks.tasks)
-        {
-            if(task.status === "Done")
-            {
-                contenudone += `<article class="task-card border border-slate-300 rounded-lg bg-white p-4 mb-3">
-                <span class="task-id">${task.id}</span>
-
-                <h3 class="task-title">${task.title}</h3>
-
-                <div class="task-info">
-                    <span class="task-priority">${task.priority}</span>
-                    <span class="task-time">${task.estimatedTime}</span>
-                    <span class="task-deadline">${task.deadline}</span>
-                </div>
-                </article>`
-            }
-        }
-        donetask.innerHTML = contenudone;
-        for(let task of tasks.tasks)
-        {
-            if(task.status === "To Do")
-            {
-                contenutodo += `<article class="task-card border border-slate-300 rounded-lg bg-white p-4 mb-3">
-                <span class="task-id">${task.id}</span>
-
-                <h3 class="task-title">${task.title}</h3>
-
-                <div class="task-info">
-                    <span class="task-priority">${task.priority}</span>
-                    <span class="task-time">${task.estimatedTime}</span>
-                    <span class="task-deadline">${task.deadline}</span>
-                </div>
-                </article>`
-            }
-        }
-        todotask.innerHTML = contenutodo;
-        for(let task of tasks.tasks)
-        {
-            if(task.status === "In Progress")
-            {
-                contenuprogress += `<article class="task-card border border-slate-300 rounded-lg bg-white p-4 mb-3">
-                <span class="task-id">${task.id}</span>
-
-                <h3 class="task-title">${task.title}</h3>
-
-                <div class="task-info">
-                    <span class="task-priority">${task.priority}</span>
-                    <span class="task-time">${task.estimatedTime}</span>
-                    <span class="task-deadline">${task.deadline}</span>
-                </div>
-                </article>`
-            }
-        }
-        progresstask.innerHTML = contenuprogress;
+        return;
     }
 
+    // Project Overview
+    let hours = 0;
+    let done = 0;
+
+    for(let task of tasks.tasks)
+    {
+        hours += task.estimatedTime;
+
+        if(task.status === "Done")
+        {
+            done++;
+        }
+    }
+
+    let capacity = tasks.duration * tasks.developers * 8;
+    let percentage = 0;
+
+    if(tasks.tasks.length > 0)
+    {
+        percentage = Math.round((done / tasks.tasks.length) * 100);
+    }
+
+    document.getElementById("project-title").textContent = tasks.name;
+
+    document.getElementById("project-summary").textContent =
+        `Duration: ${tasks.duration} days |
+        Developers: ${tasks.developers} |
+        Estimated: ${hours}h |
+        Capacity: ${capacity}h |
+        Progress: ${percentage}%`;
+
+
+    // Kanban task cards
+    let contenutodo = "";
+    let contenuprogress = "";
+    let contenudone = "";
+
+    for(let task of tasks.tasks)
+    {
+        let dependencies = task.dependencies.join(", ");
+
+        if(task.dependencies.length === 0)
+        {
+            dependencies = "None";
+        }
+
+        let content = `
+            <article class="task-card border border-slate-300 rounded-lg bg-white p-4 mb-3"
+                     data-id="${task.id}">
+
+                <span class="task-id text-xs text-gray-500">
+                    ${task.id}
+                </span>
+
+                <h3 class="task-title font-bold mt-2 mb-3">
+                    ${task.title}
+                </h3>
+
+                <div class="flex gap-2 mb-3">
+
+                    <span class="task-priority bg-red-100 text-red-700 px-2 py-1 rounded text-xs">
+                        ${task.priority}
+                    </span>
+
+                    <span class="task-size bg-indigo-100 text-indigo-700 px-2 py-1 rounded text-xs">
+                        ${task.size}
+                    </span>
+
+                </div>
+
+                <div class="task-info text-sm space-y-1">
+
+                    <p>Estimated: ${task.estimatedTime}h</p>
+
+                    <p>Deadline: ${task.deadline}</p>
+
+                    <p>Dependencies: ${dependencies}</p>
+
+                </div>
+
+            </article>
+        `;
+
+        if(task.status === "Done")
+        {
+            contenudone += content;
+        }
+        else if(task.status === "To Do")
+        {
+            contenutodo += content;
+        }
+        else if(task.status === "In Progress")
+        {
+            contenuprogress += content;
+        }
+    }
+
+    todotask.innerHTML = contenutodo;
+    progresstask.innerHTML = contenuprogress;
+    donetask.innerHTML = contenudone;
 }
 
 
